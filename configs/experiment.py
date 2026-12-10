@@ -1,11 +1,6 @@
-"""Experiment paths, Excel columns, and candidate modules.
-
-Public users normally edit only this file and ``configs/base_hparams.py``.
-No patient data or absolute local paths are committed to the repository.
-"""
+"""Input paths and field definitions for workbook-based data preparation."""
 from pathlib import Path
 
-PROJECT_NAME = "rpl_spleen_kidney_deficiency_multimodal"
 OUTPUT_ROOT = Path("./outputs")
 
 # -----------------------------------------------------------------------------
@@ -35,27 +30,3 @@ PREGNANCY_MAPPING = {"否": 0, "是": 1}
 IMAGE_ID_REGEX = r"^(SFY\d+|Z\d+)"
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff"}
 RECURSIVE_IMAGE_SCAN = True
-
-# -----------------------------------------------------------------------------
-# Candidate models
-# -----------------------------------------------------------------------------
-IMAGE_MODELS = ["resnet18", "vgg11", "densenet121", "efficientnet_b0"]
-
-TEXT_MODELS = {
-    "bert_base_chinese": Path("/path/to/bert-base-chinese"),
-    "tcm_bert": Path("/path/to/TCM-BERT"),
-    "zy_bert": Path("/path/to/ZY-BERT"),
-}
-
-FUSION_MODES = ["concat", "gated", "token_region_cross_attention"]
-
-# -----------------------------------------------------------------------------
-# Pipeline behaviour
-# -----------------------------------------------------------------------------
-RESUME_COMPLETED = True
-FORCE_REBUILD_DATA = False
-FORCE_RESPLIT = False
-
-# Explainability is generated for representative selected models. -1 means all
-# test samples; a positive number limits the number of selected cases.
-EXPLANATION_MAX_CASES = 20

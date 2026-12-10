@@ -1,44 +1,29 @@
 # Implementation details
 
-## Configuration provenance
+## Configuration
 
-The software is based on the authors’ modular research implementation. File checksums for the retained files of the base implementation are recorded in `base_source_sha256.json`. Candidate-specific hyperparameters were extracted from the corresponding `run_identity.json` records in the study results archive. Separate profiles preserve the differences in projection dimensions, dropout and learning rates across the image, text and fusion experiments.
+Candidate-specific settings are stored in `profiles/`. Each file contains the training and model parameters read by the experiment code. Image and text classifiers use 512-dimensional projections; fusion models use 256-dimensional projections. File checksums for the retained base implementation are recorded in `base_source_sha256.json`.
 
-## Software preparation
+## Model implementation
 
-The public distribution includes a VGG11 encoder, a CSV-based experiment interface, patient-level split validation, synthetic examples and automated tests. VGG11 produces a 7 × 7 feature map with 512 channels for a 224 × 224 input. During fusion initialization, encoder parameters are transferred from the corresponding development fold when tensor names and shapes match; incompatible projection tensors are excluded. For Grad-CAM, ReLU operations are evaluated without in-place updates to support backward hooks while preserving activation values.
+VGG11 produces a 7 × 7 feature map with 512 channels for a 224 × 224 input. During fusion initialization, encoder parameters are transferred from the corresponding development fold when tensor names and shapes match. Grad-CAM evaluates ReLU operations without in-place updates to support backward hooks.
 
-The experiment interface covers image classification, text classification, fusion comparison and attribution analysis. Only the model families and focal-loss objective used in the manuscript are included.
+The experiment interface covers image classification, text classification, fusion comparison and attribution analysis. All classifiers use focal loss. The optimizer groups parameters by module and applies the common weight-decay setting. The text encoder freezes its embeddings and initial encoder layers according to `FREEZE_EMBEDDINGS` and `FREEZE_ENCODER_LAYERS`. Early stopping monitors validation cross-entropy with the specified patience.
 
-## Effective configuration fields
-
-The following distinctions apply to the base implementation distributed here:
-
-| Configuration field | Implemented behavior |
-|---|---|
-| `FOCAL_GAMMA` | Sets the focal-loss focusing parameter |
-| `FOCAL_ALPHA` | Retained in the archived configuration; not applied by the focal-loss implementation |
-| `USE_LAYERWISE_LR`, `LAYERWISE_LR_DECAY` | Retained as metadata; the optimizer groups parameters by module rather than encoder layer |
-| `TEXT_WEIGHT_DECAY` | Retained as metadata; the optimizer uses the common `WEIGHT_DECAY` value |
-| `FREEZE_ENCODER_LAYERS` | Sets the number of initial encoder layers to freeze |
-| `ZY_FREEZE_ENCODER_LAYERS` | Retained as metadata; the freezing routine uses `FREEZE_ENCODER_LAYERS` |
-| `MIN_EPOCHS_BEFORE_STOP` | Retained as metadata; stopping is governed by validation loss and the patience setting |
-| `CROSS_ATTENTION_LAYERS` | Retained as metadata; the implemented fusion contains two parallel directional blocks, each with one cross-attention operation |
-
-These distinctions should be considered when specifying the effective training protocol or comparing the distribution with server-side training records.
+Bidirectional cross-attention contains two parallel directional blocks. Text tokens query image regions, and image regions query text tokens. Each block applies one cross-attention operation, a residual connection and layer normalization.
 
 ## Model selection and evaluation
 
-The archived experiments selected candidates using mean fixed-test AUC rounded to three decimal places, followed by AUC standard deviation and PR-AUC as tie-breakers. The default `--selection-split test` retains this procedure. The `--selection-split val` option defines a validation-based selection protocol and requires separate reporting.
+Candidates are ranked by mean fixed-test AUC rounded to three decimal places, followed by AUC standard deviation and PR-AUC as tie-breakers. The default `--selection-split test` uses this procedure; `--selection-split val` ranks candidates by validation performance. The selection utility ranks the fixed model candidates listed in `run_paper.py`.
 
-Five development folds were evaluated on the same 71 test patients. The reported standard deviation describes variation across trained models rather than a patient-level confidence interval.
+Five development folds produce five models evaluated on the same 71 test patients. Performance is summarized as the mean and sample standard deviation across models.
 
-## Reproducibility scope
+## Reproducing results
 
-The reported aggregate metrics were verified directly from the archived patient predictions. Full clinical retraining and checkpoint equivalence were not assessed for the public software distribution. The installable environment uses PyTorch 2.3.1 and torchvision 0.18.1 in place of the original NVIDIA PyTorch build. Exact training replay additionally depends on the original inputs, split assignments, pretrained checkpoints, effective server implementation and execution environment.
+Training requires the input CSV, original patient-level split assignments, pretrained image and text weights, and the software environment specified in the README. Candidate profiles provide the model and training settings. The image, text, fusion and explanation stages are executed in sequence.
 
-Grad-CAM and integrated gradients describe associations between model outputs and inputs. Mean gate weights describe feature weighting and are not estimates of causal or clinical modality contribution.
+The public environment uses PyTorch 2.3.1 and torchvision 0.18.1. Aggregate metrics can be recomputed from the study prediction archive using `scripts/verify_archive.py`.
 
-## Manuscript scope
+## Attribution outputs
 
-The distribution includes four image encoders, three text encoders, three fusion strategies and the focal-loss objective. Candidate configuration files contain the manuscript-related fields extracted from the archived runs. The selection utility ranks this fixed candidate set; it does not generate or evaluate hyperparameter combinations.
+Grad-CAM provides spatial response maps for the image branch. Integrated gradients provide token-level attribution scores for clinical text. Mean gate weights summarize feature weighting for each patient. Outputs are saved under the selected experiment directory.

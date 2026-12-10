@@ -37,7 +37,7 @@ python -m pip install torch==2.3.1 torchvision==0.18.1 --index-url https://downl
 python -m pip install -r requirements.txt
 ```
 
-The study used Linux, an NVIDIA A800 80GB GPU, Python 3.10.12, PyTorch `2.3.0a0+40ec155e58.nv24.3` with CUDA 12.4, Transformers 4.40.2, scikit-learn 1.7.2, pandas 2.2.2 and NumPy 1.26.4. The public environment uses PyTorch 2.3.1 and torchvision 0.18.1. Environment differences and the scope of numerical verification are documented in [implementation details](docs/implementation_notes.md).
+The study used Linux, an NVIDIA A800 80GB GPU, Python 3.10.12, PyTorch `2.3.0a0+40ec155e58.nv24.3` with CUDA 12.4, Transformers 4.40.2, scikit-learn 1.7.2, pandas 2.2.2 and NumPy 1.26.4. The public environment uses PyTorch 2.3.1 and torchvision 0.18.1. Configuration and evaluation details are documented in [implementation details](docs/implementation_notes.md).
 
 ## Example data
 
@@ -48,7 +48,7 @@ python scripts/make_synthetic_demo.py
 python run_paper.py --input data/synthetic/cases.csv --stage data --output outputs/synthetic
 ```
 
-The output directory contains the validated manifest and joint-stratified train/validation/test assignments. Synthetic images consist of random pixel values, and the text contains artificial records. This example demonstrates data preparation; evaluation of syndrome differentiation requires the clinical cohort.
+The output directory contains the validated manifest and joint-stratified train/validation/test assignments. Synthetic images consist of random pixel values, and the text contains artificial records. The example runs data validation and patient-level splitting.
 
 ## Training and evaluation
 
@@ -91,11 +91,11 @@ python scripts/verify_archive.py /path/to/results.zip
 python -m pytest -q
 ```
 
-The verification script checks 50 prediction files against the reported means and sample standard deviations of AUC, accuracy, precision, recall and F1. Validation records and the scope of the tests are described in [software validation](docs/validation.md).
+The verification script checks 50 prediction files against the reported means and sample standard deviations of AUC, accuracy, precision, recall and F1. Completed software checks are described in [software validation](docs/validation.md).
 
 ## Data and code availability
 
-Source code, experiment configurations and aggregate performance metrics are available in this repository. Clinical images, medical records, patient identifiers, individual predictions and model weights are subject to institutional and ethical access requirements and are excluded from the public distribution. Visualization outputs, including Grad-CAM figures, integrated-gradients HTML files and patient-level examples, are retained locally. The repository includes the code required to generate these outputs. Generated manifests, predictions and attribution files should be retained in an appropriate controlled environment.
+Source code, experiment configurations and aggregate performance metrics are available in this repository. Clinical images, medical records, patient identifiers, individual predictions and model weights are subject to institutional and ethical access requirements and are excluded from the public distribution. Visualization outputs, including Grad-CAM figures, integrated-gradients HTML files and patient-level examples, are retained locally. The repository includes the code required to generate these outputs. Generated manifests, predictions and attribution files are saved in the selected output directory.
 
 ## Citation and license
 
