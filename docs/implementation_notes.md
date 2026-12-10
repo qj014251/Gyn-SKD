@@ -41,4 +41,4 @@ Grad-CAM and integrated gradients describe associations between model outputs an
 
 ## Manuscript scope
 
-The distribution includes four image encoders, three text encoders, three fusion strategies and the focal-loss objective. Candidate configuration files contain the manuscript-related fields extracted from the archived runs. The selection utility ranks this fixed candidate set; it does not generate or evaluate hyperparameter combinations. 
+The distribution includes four image encoders, three text encoders, three fusion strategies and the focal-loss objective. Candidate configuration files contain the manuscript-related fields extracted from the archived runs. The selection utility ranks this fixed candidate set; it does not generate or evaluate hyperparameter combinations.
