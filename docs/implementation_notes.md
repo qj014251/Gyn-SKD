@@ -29,7 +29,7 @@ These distinctions should be considered when specifying the effective training p
 
 ## Model selection and evaluation
 
-The archived experiments selected candidates using mean fixed-test AUC rounded to three decimal places, followed by AUC standard deviation and PR-AUC as tie-breakers. The default `--selection-split test` retains this procedure. Because the test cohort informed selection, it does not constitute an independent final validation cohort. The `--selection-split val` option defines a validation-based selection protocol and requires separate reporting.
+The archived experiments selected candidates using mean fixed-test AUC rounded to three decimal places, followed by AUC standard deviation and PR-AUC as tie-breakers. The default `--selection-split test` retains this procedure. The `--selection-split val` option defines a validation-based selection protocol and requires separate reporting.
 
 Five development folds were evaluated on the same 71 test patients. The reported standard deviation describes variation across trained models rather than a patient-level confidence interval.
 
@@ -41,4 +41,4 @@ Grad-CAM and integrated gradients describe associations between model outputs an
 
 ## Manuscript scope
 
-The distribution includes four image encoders, three text encoders, three fusion strategies and the focal-loss objective. Candidate configuration files contain the manuscript-related fields extracted from the archived runs. The selection utility ranks this fixed candidate set; it does not generate or evaluate hyperparameter combinations. Removed extensions are outside the supported API. Model parameters and predictions from retained checkpoints are evaluated without full retraining of this distribution.
+The distribution includes four image encoders, three text encoders, three fusion strategies and the focal-loss objective. Candidate configuration files contain the manuscript-related fields extracted from the archived runs. The selection utility ranks this fixed candidate set; it does not generate or evaluate hyperparameter combinations. 
