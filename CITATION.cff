@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the repository and the commit identifier used in your analysis."
+type: software
+title: "Gyn-SKD: tongue image and clinical text syndrome differentiation"
+version: 0.1.2
+date-released: 2026-12-10
+repository-code: "https://github.com/qj014251/Gyn-SKD"
+license: MIT
+authors:
+  - name: "Gyn-SKD contributors"
